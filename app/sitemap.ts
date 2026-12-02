@@ -1,16 +1,16 @@
-
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://pajara-news.pages.dev"
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://pajara-news.pajarastd.workers.dev"
 ).replace(/\/+$/, "");
 
 type Article = {
   slug: string;
-  updated_at: string;
+  updated_at: string | null;
   published_at: string | null;
 };
 
@@ -57,7 +57,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       pages.push({
         url: `${SITE_URL}/artikel/${article.slug}`,
         lastModified: new Date(
-          article.updated_at || article.published_at || new Date().toISOString()
+          article.updated_at ||
+            article.published_at ||
+            new Date().toISOString()
         ),
         changeFrequency: "weekly",
         priority: 0.8,
