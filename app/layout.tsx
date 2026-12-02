@@ -1,4 +1,3 @@
-
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Script from "next/script";
@@ -27,6 +26,10 @@ export const metadata: Metadata = {
 
   creator: "Muhamad Rijik Rifa'i",
   publisher: "Pajara Studio",
+
+  verification: {
+    google: "bf5igmY7oAVkRVqJ0qISDIzdQidiyKJWV3qoK739u90",
+  },
 
   keywords: [
     "Pajara News",
