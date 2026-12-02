@@ -7,6 +7,8 @@ import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 
+const SITE_URL = "https://pajara-news.pajarastd.workers.dev";
+
 type Article = {
   id: string;
   title: string;
@@ -15,6 +17,7 @@ type Article = {
   content: string;
   cover_image: string | null;
   published_at: string | null;
+  updated_at: string | null;
   category: {
     name: string;
     slug: string;
@@ -39,6 +42,7 @@ async function getArticle(slug: string): Promise<Article | null> {
       content,
       cover_image,
       published_at,
+      updated_at,
       category:news_categories(name, slug)
     `)
     .eq("slug", slug)
@@ -69,18 +73,53 @@ export async function generateMetadata({
   const article = await getArticle(slug);
 
   if (!article) {
-    return { title: "Artikel tidak ditemukan" };
+    return {
+      title: "Artikel tidak ditemukan",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
   }
+
+  const articleUrl = `${SITE_URL}/artikel/${article.slug}`;
 
   return {
     title: article.title,
     description: article.summary,
+
+    alternates: {
+      canonical: articleUrl,
+    },
+
     openGraph: {
       type: "article",
+      siteName: "Pajara News",
+      url: articleUrl,
+      locale: "id_ID",
       title: article.title,
       description: article.summary,
-      images: article.cover_image ? [article.cover_image] : [],
       publishedTime: article.published_at ?? undefined,
+      modifiedTime: article.updated_at ?? undefined,
+      authors: ["Muhamad Rijik Rifa'i"],
+      section: article.category?.name,
+      images: article.cover_image
+        ? [
+            {
+              url: article.cover_image,
+              alt: article.title,
+            },
+          ]
+        : [],
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title: article.title,
+      description: article.summary,
+      images: article.cover_image
+        ? [article.cover_image]
+        : [],
     },
   };
 }
@@ -95,8 +134,55 @@ export default async function ArticlePage({
 
   if (!article) notFound();
 
+  const articleUrl = `${SITE_URL}/artikel/${article.slug}`;
+
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.title,
+    description: article.summary,
+    url: articleUrl,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": articleUrl,
+    },
+    datePublished: article.published_at ?? undefined,
+    dateModified:
+      article.updated_at ??
+      article.published_at ??
+      undefined,
+    author: {
+      "@type": "Organization",
+      name: "Redaksi Pajara News",
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Pajara Studio",
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/icon-512.png`,
+      },
+    },
+    image: article.cover_image
+      ? [article.cover_image]
+      : undefined,
+    articleSection: article.category?.name,
+    inLanguage: "id-ID",
+  };
+
   return (
     <main className="article-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema).replace(
+            /</g,
+            "\\u003c"
+          ),
+        }}
+      />
+
       <header className="topbar">
         <div className="container nav-inner">
           <Link
@@ -160,7 +246,10 @@ export default async function ArticlePage({
         {article.cover_image && (
           <figure className="article-cover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={article.cover_image} alt={article.title} />
+            <img
+              src={article.cover_image}
+              alt={article.title}
+            />
           </figure>
         )}
 
