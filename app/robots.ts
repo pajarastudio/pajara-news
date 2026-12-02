@@ -1,8 +1,8 @@
-
 import type { MetadataRoute } from "next";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://pajara-news.pages.dev"
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://pajara-news.pajarastd.workers.dev"
 ).replace(/\/+$/, "");
 
 export default function robots(): MetadataRoute.Robots {
