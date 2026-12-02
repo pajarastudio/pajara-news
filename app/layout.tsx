@@ -1,26 +1,46 @@
+
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Script from "next/script";
 import "./globals.css";
 
+const siteUrl = "https://pajara-news.pajarastd.workers.dev";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+
   title: {
     default: "Pajara News — Wawasan, Ide, dan Inspirasi",
     template: "%s | Pajara News",
   },
+
   description:
     "Portal edukasi dan berita Pajara Studio. Temukan wawasan, tutorial, tips desain, teknologi, bisnis, dan kreativitas.",
+
   applicationName: "Pajara News",
+
+  authors: [
+    {
+      name: "Muhamad Rijik Rifa'i",
+    },
+  ],
+
+  creator: "Muhamad Rijik Rifa'i",
+  publisher: "Pajara Studio",
+
   keywords: [
     "Pajara News",
     "Pajara Studio",
-    "edukasi",
     "berita",
+    "edukasi",
     "desain grafis",
     "kreativitas",
     "bisnis",
     "teknologi",
+    "tutorial desain",
+    "wawasan digital",
   ],
+
   openGraph: {
     type: "website",
     siteName: "Pajara News",
@@ -28,6 +48,25 @@ export const metadata: Metadata = {
     description:
       "Berita, edukasi, dan inspirasi untuk terus bertumbuh di dunia digital.",
     locale: "id_ID",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Pajara News — Wawasan, Ide, dan Inspirasi",
+    description:
+      "Berita, edukasi, dan inspirasi untuk terus bertumbuh di dunia digital.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
