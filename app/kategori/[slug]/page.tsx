@@ -6,6 +6,8 @@ import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = "force-dynamic";
 
+const SITE_URL = "https://pajara-news.pajarastd.workers.dev";
+
 type Article = {
   id: string;
   title: string;
@@ -97,19 +99,38 @@ export async function generateMetadata({
   if (!category) {
     return {
       title: "Kategori Tidak Ditemukan",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
 
+  const categoryUrl = `${SITE_URL}/kategori/${category.slug}`;
+
+  const description = `Temukan artikel, wawasan, edukasi, dan inspirasi seputar ${category.name} di Pajara News.`;
+
   return {
     title: `${category.name} — Artikel`,
-    description: `Temukan artikel, wawasan, dan inspirasi seputar ${category.name} di Pajara News.`,
+    description,
+
     alternates: {
-      canonical: `/kategori/${category.slug}`,
+      canonical: categoryUrl,
     },
+
     openGraph: {
-      title: `${category.name} | Pajara News`,
-      description: `Artikel pilihan seputar ${category.name} dari Pajara News.`,
       type: "website",
+      siteName: "Pajara News",
+      url: categoryUrl,
+      locale: "id_ID",
+      title: `${category.name} | Pajara News`,
+      description,
+    },
+
+    twitter: {
+      card: "summary",
+      title: `${category.name} | Pajara News`,
+      description,
     },
   };
 }
@@ -145,8 +166,61 @@ export default async function CategoryPage({
 
   const articles = await getArticles(category.id);
 
+  const categoryUrl = `${SITE_URL}/kategori/${category.slug}`;
+
+  const categorySchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${category.name} — Pajara News`,
+    description: `Artikel, wawasan, edukasi, dan inspirasi seputar ${category.name} di Pajara News.`,
+    url: categoryUrl,
+    inLanguage: "id-ID",
+    isPartOf: {
+      "@type": "WebSite",
+      name: "Pajara News",
+      url: SITE_URL,
+    },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: category.name,
+          item: categoryUrl,
+        },
+      ],
+    },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: articles.length,
+      itemListElement: articles.map((article, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        url: `${SITE_URL}/artikel/${article.slug}`,
+        name: article.title,
+      })),
+    },
+  };
+
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(categorySchema).replace(
+            /</g,
+            "\\u003c"
+          ),
+        }}
+      />
+
       <header className="topbar">
         <div className="container nav-inner">
           <Link href="/" className="brand" aria-label="Pajara News beranda">
