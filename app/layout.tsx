@@ -31,6 +31,10 @@ export const metadata: Metadata = {
     google: "bf5igmY7oAVkRVqJ0qISDIzdQidiyKJWV3qoK739u90",
   },
 
+  alternates: {
+    canonical: siteUrl,
+  },
+
   keywords: [
     "Pajara News",
     "Pajara Studio",
@@ -47,10 +51,19 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Pajara News",
+    url: siteUrl,
     title: "Pajara News — Wawasan, Ide, dan Inspirasi",
     description:
       "Berita, edukasi, dan inspirasi untuk terus bertumbuh di dunia digital.",
     locale: "id_ID",
+    images: [
+      {
+        url: "/icon-192.png",
+        width: 192,
+        height: 192,
+        alt: "Pajara News",
+      },
+    ],
   },
 
   twitter: {
@@ -58,6 +71,7 @@ export const metadata: Metadata = {
     title: "Pajara News — Wawasan, Ide, dan Inspirasi",
     description:
       "Berita, edukasi, dan inspirasi untuk terus bertumbuh di dunia digital.",
+    images: ["/icon-192.png"],
   },
 
   robots: {
